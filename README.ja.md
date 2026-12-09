@@ -2,13 +2,13 @@
 
 [English (README.md)](README.md) | 日本語
 
-**Gemini 3 のグレースケール奥行きマップ生成**と、ずれ・二重見えを防ぐ Python 計算（`numpy` と `Pillow` のみ）、別実装の復元検証を組み合わせて、ドラゴンやネットミームのような複雑な 3D 単眼立体視（オートステレオグラム／マジカルアイ）を作るスキルとスクリプト集です。
+**Nano Banana 3 のグレースケール奥行きマップ生成**と、ずれ・二重見えを防ぐ Python 計算（`numpy` と `Pillow` のみ）、別実装の復元検証を組み合わせて、ドラゴンやネットミームのような複雑な 3D 単眼立体視（オートステレオグラム／マジカルアイ）を作るスキルとスクリプト集です。
 
 Antigravity・Claude Code・Codex にこのリポジトリの URL を渡して頼むだけで、奥行きマップの作成から生成・独立検証まで同じ品質で再現できます。
 
 ## デモ 1：3体並びドラゴンミーム（GPT / CLAUDE / 巨大 GEMINI）
 
-Gemini 3 で「黒背景＋手前ほど白い 3D 奥行きマップ」を生成し、立体ラベルを重ねて `scripts/generate_stereogram.py` で平行法ステレオグラム化しました。
+Nano Banana 3 で「黒背景＋手前ほど白い 3D 奥行きマップ」を生成し、立体ラベルを重ねて `scripts/generate_stereogram.py` で平行法ステレオグラム化しました。
 
 ### ステレオグラム（平行法・金色の粒模様）
 
@@ -18,7 +18,7 @@ Gemini 3 で「黒背景＋手前ほど白い 3D 奥行きマップ」を生成�
 
 ### 奥行きマップ（答え合わせ）と独立復元結果
 
-| Gemini 3 で作った奥行きマップ（白＝手前） | 完成 PNG からの独立復元結果 |
+| Nano Banana 3 で作った奥行きマップ（白＝手前） | 完成 PNG からの独立復元結果 |
 | --- | --- |
 | ![3体並びドラゴンミームの奥行きマップ](examples/demo-dragon-meme/dragon-meme-depth.png) | ![3体並びドラゴンミームの独立復元画像](examples/demo-dragon-meme/dragon-meme-decoded.png) |
 
@@ -28,9 +28,9 @@ Gemini 3 で「黒背景＋手前ほど白い 3D 奥行きマップ」を生成�
 
 ## デモ 2：翼を広げた 3D ドラゴン（複雑な凹凸の検証）
 
-角・牙・翼の骨組み・爪・鱗・巻いた尻尾のような複雑な形でも、Gemini 3 で連続的な奥行きマップを作り、左右対称・両眼遮蔽判定付きで計算するとくっきり立体になります。
+角・牙・翼の骨組み・爪・鱗・巻いた尻尾のような複雑な形でも、Nano Banana 3 で連続的な奥行きマップを作り、左右対称・両眼遮蔽判定付きで計算するとくっきり立体になります。
 
-| ステレオグラム（平行法） | Gemini 3 奥行きマップ | 独立復元画像 |
+| ステレオグラム（平行法） | Nano Banana 3 奥行きマップ | 独立復元画像 |
 | --- | --- | --- |
 | ![翼を広げたドラゴンのステレオグラム](examples/demo-dragon/dragon-stereo.png) | ![翼を広げたドラゴンの奥行きマップ](examples/demo-dragon/dragon-depth.png) | ![翼を広げたドラゴンの独立復元画像](examples/demo-dragon/dragon-decoded.png) |
 
@@ -41,12 +41,12 @@ Gemini 3 で「黒背景＋手前ほど白い 3D 奥行きマップ」を生成�
 Antigravity・Claude Code・Codex のチャット欄に URL を貼って頼みます。
 
 ```text
-https://github.com/shoei05/autostereogram-skill に従って、Gemini 3 で3D奥行きマップを作ってから、〇〇の単眼立体視画像（平行法）と答え合わせ画像・独立復元画像を作ってください。
+https://github.com/shoei05/autostereogram-skill に従って、Nano Banana 3 で3D奥行きマップを作ってから、〇〇の単眼立体視画像（平行法）と答え合わせ画像・独立復元画像を作ってください。
 ```
 
 クローンして開くと、`.agents/skills/autostereogram/SKILL.md` を Antigravity が自動で認識します。
 
-## Gemini 3 への奥行きマップ生成プロンプト例
+## Nano Banana 3 への奥行きマップ生成プロンプト例
 
 ```text
 Generate a 16:9 pure monochrome grayscale 3D Z-depth heightmap of <SUBJECT> on a completely flat pure pitch-black (#000000) background with at least 10% empty black margins on the left and right edges. Brightness strictly represents distance to the camera: pure white (#FFFFFF) for the closest parts jutting toward the viewer, medium gray for mid-depth, darker gray for receding parts. Smooth continuous sculpted 3D relief shading only; no color, no cast shadows, no black outlines, no text, no background clutter.
@@ -73,7 +73,7 @@ python3 scripts/verify_stereogram.py \
 
 | 注意点 | 失敗しやすい実装 | 採用した設計 |
 | --- | --- | --- |
-| 1. 役割分担 | 画像生成 AI にステレオグラムを直接描かせる | Gemini 3 は奥行きマップ（白黒）生成に使い、視差は Python で計算する |
+| 1. 役割分担 | 画像生成 AI にステレオグラムを直接描かせる | Nano Banana 3 は奥行きマップ（白黒）生成に使い、視差は Python で計算する |
 | 2. 奥行きマップ | 重なる物体を別々にステレオグラム化して合成する | いちばん手前に見える面だけを 1 枚の高さ地図に統合する |
 | 3. 対応点の配置 | 左から右へ片側コピー（`out[x] = out[x - P + d]`） | 原画位置を中心にした左右対称配置（`left = x - s // 2`, `right = left + s`） |
 | 4. 遮蔽処理 | 隠れた面の対応点もそのまま残す | 両眼それぞれで最も手前の面だけを採用し、見えない点の対応を除外する |

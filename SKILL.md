@@ -38,9 +38,9 @@ python3 -c "import numpy, PIL; print('ok')"
 
 If missing, install with `pip install -r requirements.txt` (only `numpy` and `Pillow` are needed; no OpenCV).
 
-### 2. Prepare a Grayscale Depth Map PNG (Using Gemini 3 for Complex 3D Subjects)
+### 2. Prepare a Grayscale Depth Map PNG (Using Nano Banana 3 for Complex 3D Subjects)
 
-- **Complex 3D subjects (recommended with Gemini 3)**: Ask Gemini 3 (or built-in `image-generator`) for a **pure monochrome grayscale 3D Z-depth heightmap** on a completely flat pure pitch-black (`#000000`) background, with brightness strictly encoding proximity (white = nearest, dark gray = farthest, no cast shadows, no outlines, no text). Then crop/pad in Python to `1100 x 610` with at least `95 px` of pure black (`0`) on both left and right edges, and threshold near-black JPEG noise (`< 12`) to `0`.
+- **Complex 3D subjects (recommended with Nano Banana 3)**: Ask Nano Banana 3 (or built-in `image-generator`) for a **pure monochrome grayscale 3D Z-depth heightmap** on a completely flat pure pitch-black (`#000000`) background, with brightness strictly encoding proximity (white = nearest, dark gray = farthest, no cast shadows, no outlines, no text). Then crop/pad in Python to `1100 x 610` with at least `95 px` of pure black (`0`) on both left and right edges, and threshold near-black JPEG noise (`< 12`) to `0`.
 - **Adding 3D text labels**: Stamp bold uppercase labels (46–66 px, `stroke_width=2`, 1 px Gaussian bevel) into empty black regions of the depth map so they remain legible after decoding.
 - **Simple layered scenes**: Composite from back to front onto one nearest-surface depth map (e.g., back 30%, middle 60%, front 90%) with smooth rounded relief.
 - Recommended core size: `1100 x 610` (becomes `1140 x 680` with frame and guide dots).
