@@ -2,7 +2,7 @@
 
 English | [日本語 (README.ja.md)](README.ja.md)
 
-Create **complex, sculpted 3D single-image autostereograms (SIRDS / Magic Eye)**—from winged dragons and 3D memes to layered landscapes—by combining **Nano Banana 3 grayscale Z-depth map generation** with deterministic Python rendering (`numpy` + `Pillow` only) and independent decoder verification.
+Create **complex, sculpted 3D single-image autostereograms (SIRDS)**—from winged dragons and 3D memes to layered landscapes—by combining **Nano Banana 3 grayscale Z-depth map generation** with deterministic Python rendering (`numpy` + `Pillow` only) and independent decoder verification.
 
 Pass this GitHub URL to **Antigravity**, **Claude Code**, or **Codex** and ask it to generate a stereogram of any subject you want.
 

@@ -2,13 +2,13 @@
 name: autostereogram
 description: >-
   Generate and independently verify single-image autostereograms (SIRDS / parallel-view or cross-eye 3D hidden images)
-  from depth maps, layered silhouettes, or built-in presets. Use when asked to create a stereogram, Magic Eye image,
+  from depth maps, layered silhouettes, or built-in presets. Use when asked to create a stereogram, single-image 3D stereogram,
   or 3D hidden-picture illustration, or when pointed to this repository URL.
 ---
 
 # Autostereogram (SIRDS) Generation & Verification Skill
 
-Generate shift-free, ghost-free single-image autostereograms (Magic Eye / 単眼立体視) and verify every output with an independent decoder.
+Generate shift-free, ghost-free single-image autostereograms (単眼立体視 / SIRDS) and verify every output with an independent decoder.
 
 ## Core Rules (What NOT to Do)
 
