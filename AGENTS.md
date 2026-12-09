@@ -1,7 +1,7 @@
 # AGENTS.md
 
-このリポジトリで単眼立体視（オートステレオグラム／平行法・交差法）の画像生成や検証を依頼されたら、最初に `SKILL.md` を読んで手順と設計ルールに従ってください。
+When asked to generate or verify a single-image autostereogram (SIRDS / Magic Eye / 単眼立体視, parallel-view or cross-eye), read `SKILL.md` first and follow its workflow and design rules.
 
-- 生成スクリプト: `scripts/generate_stereogram.py`
-- 独立復元・検証スクリプト: `scripts/verify_stereogram.py`
-- 出力は必ず完成PNG・答え合わせ画像（または奥行きマップ）・独立復元画像の3点セットで確認する。
+- Generator script: `scripts/generate_stereogram.py`
+- Independent decoder & verifier: `scripts/verify_stereogram.py`
+- Always deliver and inspect the 3-image set: final stereogram PNG, answer artwork (or depth map), and independently decoded depth map.

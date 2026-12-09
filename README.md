@@ -1,81 +1,83 @@
 # autostereogram-skill
 
-単眼立体視（オートステレオグラム／マジカルアイ形式）の画像を、**ずれ・二重像（ゴースト）が出ない条件で生成し、独立した復元器で検証する**ためのスキルと Python スクリプト集です。
+English | [日本語 (README.ja.md)](README.ja.md)
 
-Antigravity・Claude Code・Codex などのエージェントにこのリポジトリの URL を渡して「これに従って画像を生成してください」と頼むだけで、奥行きマップの作成から生成・独立検証まで同じ品質で再現できます。
+Generate and independently verify single-image autostereograms (SIRDS / Magic Eye images) without lateral shift or double contours (ghosting), using standalone Python scripts (`numpy` + `Pillow` only) and an agent skill for **Antigravity**, **Claude Code**, and **Codex**.
 
-## AI エージェントでの使い方
+Just pass this GitHub repository URL to your AI coding agent and ask it to follow the instructions to create a stereogram of any subject you want.
 
-### Antigravity / Claude Code / Codex に URL を渡す
+## Quick Start with AI Agents
 
-チャット欄に以下のように入力します。
+### Pass the URL to Antigravity / Claude Code / Codex
+
+Paste this prompt into your agent:
 
 ```text
-https://github.com/shoei05/autostereogram-skill に従って、〇〇の単眼立体視画像（平行法）を生成し、答え合わせ画像と独立復元画像も一緒に作ってください。
+Follow https://github.com/shoei05/autostereogram-skill to generate a parallel-view autostereogram of Mount Fuji, along with the answer artwork and an independently decoded depth map.
 ```
 
-### リポジトリをクローンして使う
+### Or Clone the Repository
 
-このリポジトリは `.agents/skills/autostereogram/SKILL.md` と `AGENTS.md` を含んでいます。クローンしたフォルダで Antigravity・Claude Code・Codex を開くと、手順が自動で読み込まれます。
+This repository includes `.agents/skills/autostereogram/SKILL.md` and `AGENTS.md`. When you open the cloned folder in Antigravity, Claude Code, or Codex, the skill is discovered automatically.
 
 ```bash
 git clone https://github.com/shoei05/autostereogram-skill.git
 cd autostereogram-skill
 ```
 
-## きれいな立体視画像を作るための 6 つの注意点
+## Six Design Rules for Shift-Free, Ghost-Free Autostereograms
 
-画像生成 AI だけで立体視を作ろうとしたり、単純な横ずらしプログラムで書いたりすると、像が横へずれたり、重なった境界が二重に見えたりします。試行錯誤と原著（Thimbleby, Inglis & Witten, 1994）の確認から分かった要点は以下の 6 点です。
+Asking an image-generation model to draw an autostereogram directly breaks pixel-level repeat spacing, and naive left-to-right pixel copying shifts the perceived shape sideways and causes double edges on overlapping objects. Based on Thimbleby, Inglis & Witten (1994) and visual verification, six rules eliminate those artifacts:
 
-| 注意点 | 失敗しやすい実装 | 採用した設計 |
+| Rule | Common Pitfall | Verified Design |
 | --- | --- | --- |
-| 1. 役割分担 | 画像生成 AI にステレオグラムを直接描かせる | 原画・輪郭だけ AI や図形で作り、ステレオグラム化は Python で計算する |
-| 2. 奥行きマップ | 重なる物体を別々にステレオグラム化して合成する | いちばん手前に見える面だけを 1 枚のグレースケール奥行きマップに統合する |
-| 3. 対応点の配置 | 左から右へ片側コピー（`out[x] = out[x - P + d]`） | 原画位置を中心にした左右対称配置（`left = x - s // 2`, `right = left + s`） |
-| 4. 遮蔽処理 | 隠れた面の対応点もそのまま残す | 両眼それぞれで最も手前の面だけを採用し、見えない点の対応を除外する |
-| 5. 解像度と模様 | 等倍処理＋花柄など見分けやすい繰り返し模様 | 水平 4 倍の超解像で計算して縮小し、細かい粒状のランダム模様を使う |
-| 6. 事後検証 | 作ったコードと同じロジックだけで確認する | 別の実装（対称中点 SAD 照合）で PNG から奥行きを復元し、ずれを数値確認する |
+| 1. Split art & math | Asking an image AI to draw the stereogram directly | Use AI or vector shapes for clean artwork/silhouettes only; compute stereo shifts in Python |
+| 2. Single depth map | Encoding overlapping objects separately and compositing | Merge all objects into one nearest-surface grayscale depth map (white = near, black = far) |
+| 3. Centered links | One-sided left-to-right copy (`out[x] = out[x - P + d]`) | Symmetric placement around the artwork position (`left = x - s // 2`, `right = left + s`) |
+| 4. Dual-eye occlusion | Keeping correspondences hidden from either eye | Apply hidden-surface removal so nearer surfaces win on both left- and right-eye pixels |
+| 5. 4x width & fine grain | 1x resolution with recognizable motifs (e.g., flowers) | Compute at 4x horizontal supersampling and use fine random grain to prevent false eye locks |
+| 6. Independent decode | Verifying only with the encoder's own logic | Decode the finished PNG with a separate midpoint-matching script and check shift numerically |
 
-既定のパラメータは、**平行法・背景周期 `90 px`・最大視差 `14 px`・水平 4 倍超解像・上部ガイド点 2 個（周期 `P` 間隔）**です。
+Default parameters: **parallel view, 90 px background period, 14 px max disparity, 4x horizontal supersampling, and two centered top guide dots spaced by `P`**.
 
-## デモ 1：富士山と雲と太陽（3 層構成・藍色の粒状模様）
+## Demo 1: Mount Fuji, Rising Sun, and Clouds (3 Layers)
 
-本リポジトリのスクリプトで生成し、独立復元器で検証したデモです。背景（黒）→ 太陽（奥）→ 富士山（中・円錐状の丸み）→ 2 つの雲（手前）の 3 層で構成しています。
+Generated with `scripts/generate_stereogram.py --preset fuji --palette indigo` and verified with `scripts/verify_stereogram.py`.
 
-### ステレオグラム（平行法）
+### Autostereogram (Parallel View)
 
-画像の上にある 2 つの点が 3 つに見え、中央の点が重なる位置で焦点を合わせると立体が浮かびます。
+Relax your gaze slightly behind the screen until the two dots at the top split into three and the middle dot overlaps, then glance down at the indigo grain pattern.
 
-![富士山のオートステレオグラム（平行法）](examples/demo-fuji/fuji-stereo.png)
+![Parallel-view autostereogram of Mount Fuji](examples/demo-fuji/fuji-stereo.png)
 
-### 答え合わせ（原画・奥行きマップ・独立復元結果）
+### Answer Artwork, Height Map, and Independent Verification
 
-| 原画（答え合わせ） | 入力した奥行きマップ | 独立復元器による復元結果 |
+| Answer Artwork | Input Depth Map (White = Near) | Independently Decoded Map |
 | --- | --- | --- |
-| ![富士山の原画](examples/demo-fuji/fuji-art.png) | ![富士山の奥行きマップ](examples/demo-fuji/fuji-depth.png) | ![富士山の独立復元画像](examples/demo-fuji/fuji-decoded.png) |
+| ![Mount Fuji answer artwork](examples/demo-fuji/fuji-art.png) | ![Mount Fuji depth map](examples/demo-fuji/fuji-depth.png) | ![Mount Fuji decoded depth map](examples/demo-fuji/fuji-decoded.png) |
 
-独立復元器（`scripts/verify_stereogram.py`）での測定結果:
-- 対照テスト（右へ +12 px ずらした矩形）: 検出 `+12.0 px`（相関係数 `0.9766`）
-- 富士山デモの全体ずれ: `dx = 0.0 px`, `dy = 0.0 px`（相関係数 `0.9881`）
-- 前景領域の平均誤差: `0.31 px`（目標視差との差が 2 px 以内の画素 `98.7%`）
+Independent decoder (`scripts/verify_stereogram.py`) measurements:
+- Known-shift control test (+12 px right-shifted rectangle): detected **`+12.0 px`** (correlation `0.9766`)
+- Mount Fuji global alignment error: **`dx = 0.0 px`, `dy = 0.0 px`** (correlation `0.9881`)
+- Foreground mean absolute error: **`0.31 px`** (**`98.7%`** of foreground pixels within 2 px of target disparity)
 
-## デモ 2：3 本のバナナ（重ね合わせ検証版）
+## Demo 2: Three Overlapping Bananas
 
-3 本のバナナを奥・中・手前の 3 層に重ね、本人が目視で「完璧」と確認した版です。
+Overlapping objects break much more easily than isolated silhouettes. This three-layer banana bunch was verified both numerically and by human viewing.
 
-| ステレオグラム（平行法） | 答え合わせ原画 | 独立復元画像 |
+| Autostereogram (Parallel View) | Answer Artwork | Independently Decoded Map |
 | --- | --- | --- |
-| ![バナナのオートステレオグラム](examples/banana-bunch/banana-bunch-stereo-v4.png) | ![バナナの原画](examples/banana-bunch/banana-bunch-art.png) | ![バナナの独立復元画像](examples/banana-bunch/banana-v4-independent.png) |
+| ![Three bananas autostereogram](examples/banana-bunch/banana-bunch-stereo-v4.png) | ![Three bananas answer artwork](examples/banana-bunch/banana-bunch-art.png) | ![Three bananas decoded depth map](examples/banana-bunch/banana-v4-independent.png) |
 
-## Python から直接実行する
+## Direct Python CLI Usage
 
-必要なライブラリは `numpy` と `Pillow` のみです（OpenCV 不要）。
+Only `numpy` and `Pillow` are required (no OpenCV dependency).
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 1. 富士山デモを生成する
+### 1. Generate the Built-In Mount Fuji Demo
 
 ```bash
 python3 scripts/generate_stereogram.py \
@@ -86,7 +88,7 @@ python3 scripts/generate_stereogram.py \
   --save-art output/fuji-art.png
 ```
 
-### 2. 自作の奥行きマップ（グレースケール PNG、白＝手前）から生成する
+### 2. Generate from Your Own Grayscale Depth Map (White = Near)
 
 ```bash
 python3 scripts/generate_stereogram.py \
@@ -99,10 +101,10 @@ python3 scripts/generate_stereogram.py \
   --out output/stereo.png
 ```
 
-- 交差法にする場合は `--mode cross` を指定します。
-- 配色（`--palette`）は `gold` / `indigo` / `forest` / `coral` / `mono` から選べます。
+- Use `--mode cross` for cross-eye viewing.
+- Available palettes (`--palette`): `gold`, `indigo`, `forest`, `coral`, `mono`.
 
-### 3. 独立復元器で検証する
+### 3. Verify with the Independent Decoder
 
 ```bash
 python3 scripts/verify_stereogram.py \
@@ -114,29 +116,30 @@ python3 scripts/verify_stereogram.py \
   --sanity-check
 ```
 
-## ファイル構成
+## Repository Structure
 
 ```text
 autostereogram-skill/
-├── README.md                          # 使い方・注意点・デモ
-├── SKILL.md                           # AI エージェント向け手順書
-├── AGENTS.md                          # エージェント入口
-├── .agents/skills/autostereogram/     # Antigravity 自動検出用スキル配置
+├── README.md                          # English guide, 6 rules, and demos
+├── README.ja.md                       # Japanese guide (日本語版)
+├── SKILL.md                           # Agent runbook (Antigravity / Claude Code / Codex)
+├── AGENTS.md                          # Agent entry point
+├── .agents/skills/autostereogram/     # Auto-discovered skill for Antigravity
 │   └── SKILL.md
 ├── scripts/
-│   ├── generate_stereogram.py         # ステレオグラム生成（NumPy + Pillow のみ）
-│   └── verify_stereogram.py           # 独立復元器・ずれ測定（NumPy + Pillow のみ）
+│   ├── generate_stereogram.py         # Autostereogram generator (NumPy + Pillow only)
+│   └── verify_stereogram.py           # Independent midpoint decoder & shift verifier
 ├── examples/
-│   ├── demo-fuji/                     # 富士山デモ（ステレオ・原画・奥行き・復元）
-│   └── banana-bunch/                  # 3 本バナナデモ（ステレオ・原画・復元）
+│   ├── demo-fuji/                     # Mount Fuji 3-layer demo
+│   └── banana-bunch/                  # Three overlapping bananas demo
 ├── requirements.txt
 └── LICENSE                            # MIT License
 ```
 
-## 参考文献
+## Reference
 
 - Thimbleby HW, Inglis S, Witten IH. Displaying 3D images: algorithms for single-image random-dot stereograms. *Computer*. 1994;27(10):38-48. https://doi.org/10.1109/2.318576
 
-## ライセンス
+## License
 
 MIT License
