@@ -5,3 +5,4 @@ When asked to generate or verify a single-image autostereogram (SIRDS / 単眼�
 - Generator script: `scripts/generate_stereogram.py`
 - Independent decoder & verifier: `scripts/verify_stereogram.py`
 - Always deliver and inspect the 3-image set: final stereogram PNG, answer artwork (or depth map), and independently decoded depth map.
+- Documentation: `README.md` (English) / `README.ja.md` (Japanese)

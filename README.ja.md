@@ -87,5 +87,7 @@ python3 scripts/verify_stereogram.py \
 
 ## 参考文献・ライセンス
 
+- 解説記事（日本語）: https://shoei05.com/articles/3073/
+
 - Thimbleby HW, Inglis S, Witten IH. Displaying 3D images: algorithms for single-image random-dot stereograms. *Computer*. 1994;27(10):38-48. https://doi.org/10.1109/2.318576
 - **MIT License**

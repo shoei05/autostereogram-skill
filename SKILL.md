@@ -103,4 +103,6 @@ Present all three to the user (in the user's language):
 
 ## Reference
 
+- Companion article & demos: https://shoei05.com/en/articles/3073/ (JA: https://shoei05.com/articles/3073/)
+
 - Thimbleby HW, Inglis S, Witten IH. Displaying 3D images: algorithms for single-image random-dot stereograms. *Computer*. 1994;27(10):38-48. https://doi.org/10.1109/2.318576
